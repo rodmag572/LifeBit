@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LifeBit</title>
+<meta name="claude:search" content="LifeBit é um organizador pessoal em estilo pixel art RPG com personagem personalizável, tarefas, hábitos com XP, gestor de mesada, cofre de tempo livre e agenda de eventos com contagens decrescentes. Os dados ficam no navegador de cada pessoa, com exportação e importação em JSON e sincronização cifrada opcional entre computador e telemóvel.">
+<meta name="color-scheme" content="dark">
+<style>
+:root{--bg:#141a2e;--surface:#222b47;--surface2:#2d3859;--line:#6f7db0;--ink:#070a14;--text:#f4f1de;--muted:#aab3d4;--gold:#ffcf4a;--emerald:#3ddc84;--ruby:#ff5468;--sky:#63c7ff;--font:"Pixelify Sans","VT323",ui-monospace,"Cascadia Mono",Consolas,Menlo,"Courier New",monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--text);line-height:1.45;min-height:100vh;background-color:var(--bg);background-image:linear-gradient(#ffffff08 2px,transparent 2px),linear-gradient(90deg,#ffffff08 2px,transparent 2px);background-size:32px 32px}
+button,input,select,textarea{font:inherit;color:inherit;border-radius:0}
+:focus-visible{outline:3px dashed var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+h1,h2{text-transform:uppercase;letter-spacing:.06em;text-shadow:2px 2px 0 var(--ink)}
+svg{shape-rendering:crispEdges;image-rendering:pixelated}
+a{color:var(--sky)}
+.wrap{max-width:980px;margin:0 auto;padding:16px 16px 48px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.brand h1{font-size:1.4rem;color:var(--gold)}
+.brand p{color:var(--muted);font-size:.85rem}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.btn{background:var(--surface2);border:3px solid var(--line);padding:8px 14px;cursor:pointer;min-height:42px;font-weight:700;box-shadow:4px 4px 0 var(--ink)}
+.btn:hover{border-color:var(--gold)}
+.btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.btn:disabled{opacity:.55;cursor:default;border-color:var(--line)}
+.btn.primary{background:var(--gold);border-color:#fff0b0;color:#2a1c00}
+.btn.danger{color:var(--ruby);border-color:#a8404f}
+.btn.small{padding:4px 10px;font-size:.82rem;min-height:36px}
+.tools .btn{font-size:.74rem;padding:5px 9px;min-height:34px;border-width:2px}
+.banner{background:#4a2c12;color:var(--gold);border:3px solid var(--gold);padding:10px 14px;margin-bottom:12px}
+.card,.modal,.stat,nav{--c:linear-gradient(var(--gold),var(--gold));border:6px double var(--line);box-shadow:4px 4px 0 var(--ink);background:var(--c) 0 0/6px 6px no-repeat,var(--c) 100% 0/6px 6px no-repeat,var(--c) 0 100%/6px 6px no-repeat,var(--c) 100% 100%/6px 6px no-repeat,var(--surface)}
+.card{padding:14px;margin-bottom:18px}
+.card h2{font-size:.95rem;margin-bottom:12px;color:var(--gold)}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:5px;margin-bottom:18px;position:sticky;top:6px;z-index:5}
+nav button{background:none;border:3px solid transparent;padding:6px 2px;color:var(--muted);cursor:pointer;font-weight:700;font-size:.88rem;display:flex;flex-direction:column;align-items:center;gap:4px}
+nav button:active{transform:translate(2px,2px)}
+nav button[aria-selected="true"]{background:var(--surface2);border-color:var(--gold);color:var(--text)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:130px}
+.field.grow{flex:3;min-width:180px}
+.field label{font-size:.78rem;color:var(--muted)}
+input,select,textarea{background:var(--ink);border:3px solid var(--line);padding:8px 10px;width:100%;min-height:42px}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+.bar{height:20px;background:var(--ink);border:3px solid var(--line);padding:2px}
+.bar i{display:block;height:100%;width:0;transition:width .5s steps(10);background:repeating-linear-gradient(90deg,var(--fill,var(--emerald)) 0 9px,transparent 9px 12px)}
+.bar.xp{--fill:var(--gold)}
+.list{list-style:none;display:flex;flex-direction:column;gap:10px}
+.item{display:flex;gap:10px;align-items:center;background:var(--surface2);border:3px solid var(--ink);box-shadow:inset 0 0 0 2px #ffffff14;padding:10px}
+.item .main{flex:1;min-width:0;overflow-wrap:anywhere}
+.item .meta{font-size:.78rem;color:var(--muted)}
+.item .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.item.done{border-color:var(--emerald)}
+.item.done .title{text-decoration:line-through;color:var(--emerald)}
+.item input[type=checkbox]{appearance:none;width:26px;height:26px;min-height:0;padding:0;cursor:pointer;flex:none}
+.item input[type=checkbox]:checked{background:var(--emerald);box-shadow:inset 0 0 0 4px var(--ink)}
+.tag{display:inline-block;border:2px solid currentColor;padding:0 6px;font-size:.7rem;font-weight:700;background:var(--ink);margin-right:6px}
+.tag.alta{color:var(--ruby)}.tag.media{color:var(--gold)}.tag.baixa{color:var(--sky)}
+.empty{color:var(--muted);text-align:center;padding:14px}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.spread h2{margin:0}
+.muted{color:var(--muted);font-size:.85rem}
+.hero{display:flex;gap:14px;align-items:center}
+.portrait{flex:none;display:flex;flex-direction:column;gap:10px;align-items:center}
+.frame{width:128px;height:128px;padding:8px;background:linear-gradient(#3b4a7a 72%,#2f6b4a 72%);border:4px solid var(--gold);box-shadow:4px 4px 0 var(--ink)}
+.frame svg{display:block;width:100%;height:100%}
+.breath{animation:breath 1.6s steps(1) infinite}
+@keyframes breath{50%{transform:translateY(1px)}}
+.info{flex:1;min-width:0}
+.name{font-size:1.25rem;font-weight:700;overflow-wrap:anywhere}
+.rank{color:var(--sky);font-weight:700}
+.classTitle{color:var(--emerald);font-size:.9rem;margin-bottom:6px}
+.gold{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--gold);font-weight:700;flex-wrap:wrap}
+.gold.neg{color:var(--ruby)}
+@media (max-width:520px){.hero{flex-direction:column;text-align:center}.info{width:100%}.gold{justify-content:center}nav button{font-size:.68rem}}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.stat{padding:16px}
+.stat small{color:var(--muted);display:block}
+.stat strong{font-size:1.9rem;color:var(--gold);overflow-wrap:anywhere}
+.stat.daily strong{color:var(--sky)}
+.stat.neg{border-color:var(--ruby)}
+.stat.neg strong{color:var(--ruby)}
+@media (max-width:520px){.stats{grid-template-columns:1fr}}
+.chart{display:flex;flex-direction:column;gap:8px}
+.chart .line{display:grid;grid-template-columns:100px 1fr auto;gap:8px;align-items:center;font-size:.82rem}
+.chart .bar{--fill:var(--ruby)}
+.money{font-weight:700;white-space:nowrap;color:var(--ruby)}
+.pick{text-align:center;border-color:var(--gold)}
+.pick .big{font-size:1.4rem;font-weight:700;overflow-wrap:anywhere;margin:6px 0}
+.overlay{position:fixed;inset:0;background:#05070fd9;display:flex;padding:14px;z-index:20;overflow:auto}
+.modal{margin:auto;padding:18px;width:100%;max-width:440px;display:flex;flex-direction:column;gap:12px}
+.modal h2{font-size:1.1rem;color:var(--gold)}
+.modal .row{justify-content:flex-end}
+.modal textarea{min-height:180px;font-size:.75rem}
+.modal .frame{align-self:center;width:160px;height:160px;flex:none}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.swatch{width:36px;height:36px;border:3px solid var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.swatch:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.swatch[aria-pressed="true"]{border-color:#fff;outline:3px solid var(--gold)}
+.error{color:var(--ruby);font-size:.85rem}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--surface);border:6px double var(--gold);box-shadow:4px 4px 0 var(--ink);padding:10px 18px;z-index:30;width:max-content;max-width:90vw;text-align:center;font-weight:700}
+.toast.level{bottom:40%;font-size:1.2rem;color:var(--gold);animation:blink .4s steps(1) 4}
+@keyframes blink{50%{border-color:var(--emerald)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ---------- LifeBit: fluidez e polimento ---------- */
+.card{transition:border-color .2s ease,box-shadow .2s ease}
+.card:hover{border-color:#a9b8f0;box-shadow:6px 6px 0 var(--ink)}
+.item{transition:border-color .15s ease,background-color .15s ease}
+.item:hover{border-color:var(--gold);background:#364369}
+.btn,.swatch,nav button{transition:transform .08s ease,box-shadow .08s ease,border-color .2s ease,background-color .2s ease,color .2s ease}
+nav button:hover{color:var(--text);border-color:var(--line)}
+.bar i{transition:width .6s cubic-bezier(.22,1,.36,1)}
+section[role=tabpanel]:not([hidden]){animation:enter .28s cubic-bezier(.22,1,.36,1)}
+@keyframes enter{from{opacity:0;transform:translateY(12px)}}
+.overlay{animation:fade .2s ease}
+.modal{animation:pop .25s cubic-bezier(.34,1.56,.64,1)}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.94)}}
+.hero{display:grid;grid-template-columns:160px minmax(0,1fr);gap:14px;align-items:center}
+.next{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:var(--ink);border:3px solid var(--line);padding:8px 10px;cursor:pointer}
+.next:hover{border-color:var(--gold)}
+.next:active{transform:translate(2px,2px)}
+.next b{display:block;overflow-wrap:anywhere}
+.next small{color:var(--muted);display:block}
+.next .count{color:var(--sky);font-weight:700;text-align:right}
+.next.urgent{border-color:var(--ruby);animation:urgent 1.8s ease-in-out infinite}
+.item.urgent,.item.urgent:hover{border-color:var(--ruby);animation:urgent 1.8s ease-in-out infinite}
+@keyframes urgent{50%{box-shadow:0 0 0 3px #ff546866}}
+.item .count{display:block;color:var(--sky);font-weight:700}
+#eventForm .field{min-width:min(260px,100%)}
+#eventForm .btn{margin-left:auto}
+details summary{cursor:pointer;color:var(--gold);font-weight:700;text-transform:uppercase;min-height:32px}
+details[open] summary{margin-bottom:12px}
+details[open] .list{animation:enter .25s ease}
+nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+nav button{justify-content:flex-start;min-width:0;line-height:1.2}
+.backup{position:relative}
+.backup.warn::after{content:"";position:absolute;top:-6px;right:-6px;width:12px;height:12px;background:var(--gold);border:2px solid var(--ink);animation:blink2 1.6s steps(1) infinite}
+@keyframes blink2{50%{opacity:.35}}
+.float{position:fixed;z-index:40;pointer-events:none;font-weight:700;font-size:1.3rem;white-space:nowrap;text-shadow:2px 2px 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink)}
+.bit{position:fixed;z-index:40;pointer-events:none;width:9px;height:9px}
+@media (max-width:640px){
+  .wrap{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+  nav{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0;z-index:10;gap:2px;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-width:6px 0 0;box-shadow:0 -4px 0 var(--ink);background:var(--surface)}
+  nav button{font-size:.62rem;padding:5px 0}
+  .toast{bottom:110px}
+  .toast.level{bottom:40%}
+}
+@media (max-width:520px){.hero{grid-template-columns:minmax(0,1fr)}.next{grid-template-columns:auto minmax(0,1fr)}.next .count{grid-column:1/-1;text-align:center}}
+.tools .btn.sync{display:inline-flex;align-items:center;gap:6px}
+.sync svg{fill:currentColor}
+.sync.off{color:var(--muted)}
+.sync.ok{color:var(--emerald);border-color:var(--emerald)}
+.sync.busy{color:var(--gold);border-color:var(--gold)}
+.sync.busy svg{animation:blink2 .7s steps(1) infinite}
+.modal input[readonly]{font-size:.75rem}
+.modal ol{padding-left:20px;font-size:.85rem}
+.modal textarea.rules{min-height:200px;white-space:pre}
+.modal h3{font-size:.9rem;color:var(--sky)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><h1>LifeBit</h1><p id="hello"></p></div>
+  <div class="tools">
+    <button class="btn sync off" id="btnSync" type="button"><svg viewBox="0 0 10 7" width="20" height="14" aria-hidden="true" shape-rendering="crispEdges"><path d="M3 0h3v1H3zM2 1h5v1H2zM2 2h7v1H2zM1 3h9v1H1zM0 4h10v2H0zM1 6h8v1H1z"/></svg><span id="syncLabel">Sync / Cloud · Offline</span></button>
+    <button class="btn" id="btnProfile" type="button">Trocar Perfil</button>
+    <button class="btn backup" id="btnExport" type="button">Exportar Backup (.json)</button>
+    <button class="btn" id="btnImport" type="button">Importar Backup (.json)</button>
+    <button class="btn danger" id="btnReset" type="button">Apagar Meus Dados (Reset)</button>
+    <button class="btn" id="btnSound" type="button">Som: ON</button>
+    <input type="file" id="fileImport" accept=".json,application/json" hidden>
+  </div>
+</header>
+<div class="banner" id="storageWarn" hidden>O navegador não permite guardar dados. O que fizeres perde-se ao fechar a página.</div>
+<div class="card hero">
+  <div class="portrait">
+    <div class="frame" id="avatar" role="img" aria-label="Avatar da personagem"></div>
+    <button class="btn small" id="btnChar" type="button">Editar Personagem</button>
+  </div>
+  <div class="info">
+    <div class="name" id="heroName"></div>
+    <div class="rank" id="heroRank"></div>
+    <div class="classTitle" id="heroClass"></div>
+    <div class="bar xp"><i id="xpBar"></i></div>
+    <div class="spread" style="margin:6px 0 0"><span class="muted" id="xpText"></span><span class="muted" id="xpTotal"></span></div>
+    <div class="gold" id="goldBox"><span data-icon="coin"></span><span>Ouro / Moedas: <span id="goldVal"></span></span></div>
+  </div>
+  <button type="button" class="next" id="nextEvent">
+    <span data-icon="calendar"></span>
+    <span><small>Próximo Evento</small><b id="nextTitle"></b></span>
+    <span class="count" id="nextCount"></span>
+  </button>
+</div>
+<nav role="tablist" aria-label="Módulos">
+  <button type="button" role="tab" data-tab="tasks" aria-selected="true"><span data-icon="check"></span>Tarefas</button>
+  <button type="button" role="tab" data-tab="habits" aria-selected="false"><span data-icon="bolt"></span>Hábitos</button>
+  <button type="button" role="tab" data-tab="money" aria-selected="false"><span data-icon="coin"></span>Mesada</button>
+  <button type="button" role="tab" data-tab="vault" aria-selected="false"><span data-icon="dice"></span>Tempo Livre</button>
+  <button type="button" role="tab" data-tab="events" aria-selected="false"><span data-icon="calendar"></span>Eventos / Agenda</button>
+</nav>
+
+
+<section id="tab-tasks" role="tabpanel">
+  <div class="card">
+    <div class="spread"><h2>Progresso de hoje</h2><span class="muted" id="taskCount"></span></div>
+    <div class="bar"><i id="taskBar"></i></div>
+  </div>
+  <form class="card row" id="taskForm">
+    <div class="field grow"><label for="taskText">Nova tarefa</label><input id="taskText" maxlength="200" required autocomplete="off"></div>
+    <div class="field"><label for="taskPrio">Prioridade</label><select id="taskPrio"><option value="alta">Alta</option><option value="media" selected>Média</option><option value="baixa">Baixa</option></select></div>
+    <button class="btn primary">Adicionar</button>
+  </form>
+  <div class="card">
+    <div class="spread"><h2>Tarefas</h2><button class="btn small" id="clearDone" type="button">Limpar Concluídas</button></div>
+    <ul class="list" id="taskList"></ul>
+  </div>
+</section>
+
+<section id="tab-habits" role="tabpanel" hidden>
+  <form class="card row" id="habitForm">
+    <div class="field grow"><label for="habitName">Novo hábito</label><input id="habitName" maxlength="100" required autocomplete="off"></div>
+    <div class="field"><label for="habitXp">Recompensa</label><select id="habitXp"><option value="10">+10 XP</option><option value="25" selected>+25 XP</option><option value="50">+50 XP</option><option value="100">+100 XP</option></select></div>
+    <button class="btn primary">Criar</button>
+  </form>
+  <div class="card">
+    <h2>Os teus hábitos</h2>
+    <ul class="list" id="habitList"></ul>
+  </div>
+</section>
+
+<section id="tab-money" role="tabpanel" hidden>
+  <div class="stats">
+    <div class="stat" id="freeBox"><small>Saldo Livre Real</small><strong id="freeVal"></strong><small id="freeInfo"></small></div>
+    <div class="stat daily"><small>Limite Diário Recomendado</small><strong id="dailyVal"></strong><small id="dailyInfo"></small></div>
+  </div>
+  <form class="card row" id="budgetForm">
+    <div class="field"><label for="budget">Mesada / Orçamento Mensal (€)</label><input id="budget" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
+    <button class="btn primary">Guardar</button>
+  </form>
+  <div class="card">
+    <div class="spread"><h2>Gastos Planeados / Fixos</h2><span class="muted" id="planTotal"></span></div>
+    <form class="row" id="planForm" style="margin-bottom:12px">
+      <div class="field grow"><label for="planName">Nome (ex: passe, ginásio, poupança)</label><input id="planName" maxlength="80" required autocomplete="off"></div>
+      <div class="field"><label for="planValue">Valor mensal (€)</label><input id="planValue" inputmode="decimal" required autocomplete="off"></div>
+      <button class="btn">Adicionar</button>
+    </form>
+    <ul class="list" id="planList"></ul>
+  </div>
+  <form class="card row" id="expForm">
+    <h2 style="width:100%;margin:0">Novo gasto variável</h2>
+    <div class="field"><label for="expValue">Valor (€)</label><input id="expValue" inputmode="decimal" required autocomplete="off"></div>
+    <div class="field grow"><label for="expDesc">Descrição</label><input id="expDesc" maxlength="100" required autocomplete="off"></div>
+    <div class="field"><label for="expCat">Categoria</label><select id="expCat"><option>Alimentação</option><option>Transportes</option><option>Lazer</option><option>Compras</option><option>Saúde</option><option>Educação</option><option>Outro</option></select></div>
+    <button class="btn primary">Registar</button>
+  </form>
+  <div class="card">
+    <div class="spread"><h2>Por categoria</h2><select id="month" aria-label="Mês" style="width:auto"></select></div>
+    <div class="chart" id="chart"></div>
+  </div>
+  <div class="card">
+    <h2>Histórico</h2>
+    <ul class="list" id="expList"></ul>
+  </div>
+</section>
+
+<section id="tab-vault" role="tabpanel" hidden>
+  <form class="card row" id="vaultForm">
+    <div class="field grow"><label for="vTitle">Título</label><input id="vTitle" maxlength="150" required autocomplete="off"></div>
+    <div class="field grow"><label for="vLink">Link (opcional)</label><input id="vLink" maxlength="1000" inputmode="url" autocomplete="off" placeholder="https://"></div>
+    <div class="field"><label for="vCat">Categoria</label><select id="vCat"><option>Lazer</option><option>Aprender</option><option>Ver/Jogar</option><option>Outro</option></select></div>
+    <div class="field"><label for="vTime">Tempo estimado</label><select id="vTime"><option value="15">15 min</option><option value="30">30 min</option><option value="60">1h+</option></select></div>
+    <button class="btn primary">Guardar</button>
+  </form>
+  <div class="card row">
+    <div class="field"><label for="vFilter">Tempo disponível</label><select id="vFilter"><option value="0">Qualquer</option><option value="15">Até 15 min</option><option value="30">Até 30 min</option><option value="60">1h ou mais</option></select></div>
+    <button class="btn primary" id="draw" type="button">🎲 Sortear por mim</button>
+  </div>
+  <div class="card pick" id="pick" aria-live="polite" hidden></div>
+  <div class="card">
+    <h2>O teu cofre</h2>
+    <ul class="list" id="vaultList"></ul>
+  </div>
+</section>
+
+<section id="tab-events" role="tabpanel" hidden>
+  <form class="card row" id="eventForm">
+    <div class="field grow"><label for="evTitle">Título</label><input id="evTitle" maxlength="120" required autocomplete="off"></div>
+    <div class="field grow"><label for="evWhen">Data e Hora</label><input id="evWhen" type="datetime-local" max="9999-12-31T23:59" required></div>
+    <div class="field"><label for="evCat">Categoria</label><select id="evCat"><option>Académico/Exame</option><option>Pessoal</option><option>Núcleo/Trabalho</option><option>Lazer</option></select></div>
+    <div class="field grow"><label for="evNote">Nota curta (opcional)</label><input id="evNote" maxlength="160" autocomplete="off"></div>
+    <button class="btn primary">Agendar</button>
+  </form>
+  <div class="card">
+    <h2>Próximos eventos</h2>
+    <ul class="list" id="eventList"></ul>
+  </div>
+  <details class="card" id="pastBox">
+    <summary id="pastTitle">Concluídos / Passados</summary>
+    <ul class="list" id="pastList"></ul>
+  </details>
+</section>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot" aria-live="assertive"></div>
+
+<script>
+"use strict";
+(() => {
+  const PREFIX = "meuespaco:v1:";
+  const INDEX_KEY = PREFIX + "index";
+  const CATS = ["Alimentação", "Transportes", "Lazer", "Compras", "Saúde", "Educação", "Outro"];
+  const EVENT_CATS = ["Académico/Exame", "Pessoal", "Núcleo/Trabalho", "Lazer"];
+  const validWhen = v => typeof v === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v) && !isNaN(new Date(v).getTime());
+  const VCATS = ["Lazer", "Aprender", "Ver/Jogar", "Outro"];
+  const PRIOS = { alta: "Alta", media: "Média", baixa: "Baixa" };
+  const TIMES = { 15: "15 min", 30: "30 min", 60: "1h+" };
+  const RANKS = [[20, "Lenda"], [15, "Grão-Mestre"], [10, "Mestre"], [8, "Disciplinado"], [5, "Consistente"], [3, "Aprendiz"], [1, "Novato"]];
+
+  const $ = id => document.getElementById(id);
+
+  /* ---------- Armazenamento ---------- */
+  let persistent = true;
+  const memory = {};
+  try {
+    localStorage.setItem(PREFIX + "test", "1");
+    localStorage.removeItem(PREFIX + "test");
+  } catch (e) {
+    persistent = false;
+  }
+  const store = {
+    get(k) {
+      if (persistent) return localStorage.getItem(k);
+      return k in memory ? memory[k] : null;
+    },
+    set(k, v) {
+      if (!persistent) { memory[k] = v; return; }
+      try {
+        localStorage.setItem(k, v);
+      } catch (e) {
+        $("storageWarn").hidden = false;
+      }
+    },
+    del(k) {
+      if (persistent) localStorage.removeItem(k);
+      else delete memory[k];
+    }
+  };
+
+  const profileKey = name => PREFIX + "profile:" + name.trim().toLocaleLowerCase("pt");
+  const emptyData = () => ({ events: [], since: Date.now(), lastBackup: 0, character: cleanChar(), budget: 0, xp: 0, tasks: [], habits: [], planned: [], expenses: [], vault: [] });
+
+  function readIndex() {
+    try {
+      const i = JSON.parse(store.get(INDEX_KEY));
+      if (i && Array.isArray(i.names)) return i;
+    } catch (e) {}
+    return { names: [], active: "" };
+  }
+  const writeIndex = i => store.set(INDEX_KEY, JSON.stringify(i));
+
+  /* ---------- Personagem em pixel art ---------- */
+  const CLASSES = {
+    mago: ["Estudante Mago", "Aprendiz Arcano", "Feiticeiro do Saber", "Mago Sábio", "Arquimago", "Grão-Arquimago", "Lenda Arcana"],
+    guerreiro: ["Guerreiro do Foco", "Escudeiro do Foco", "Cavaleiro do Foco", "Guardião do Foco", "Campeão do Foco", "Senhor da Concentração", "Lenda do Foco"],
+    bardo: ["Bardo da Rotina", "Trovador da Rotina", "Menestrel do Ritmo", "Virtuoso do Ritmo", "Maestro da Rotina", "Grande Maestro", "Lenda Cantada"],
+    explorador: ["Explorador", "Batedor", "Desbravador", "Cartógrafo", "Mestre dos Trilhos", "Conquistador de Cumes", "Lenda Errante"]
+  };
+  const TIERS = [1, 3, 5, 8, 10, 15, 20];
+  const SKINS = ["#ffe0bd", "#f1c27d", "#e0ac69", "#c68642", "#8d5524", "#5a3620"];
+  const HAIR_COLORS = ["#2b1d14", "#7a4a21", "#f2c94c", "#d9502e", "#e8e8f0", "#4a7dff", "#c65bd6", "#2fae6b"];
+  const OUTFITS = ["#3b6fe0", "#c0392b", "#27915a", "#7d4bc4", "#d98b1f", "#4b5568", "#d6568f"];
+  const HAIRS = { curto: "Curto", comprido: "Comprido", espetado: "Espetado", capuz: "Capuz", chapeu: "Chapéu" };
+  const ACCS = {
+    auto: ["Automático (o melhor desbloqueado)", 1], nada: ["Sem item", 1], faixa: ["Faixa", 3], oculos: ["Óculos", 3],
+    espada: ["Espada", 5], cajado: ["Cajado", 5], coroa: ["Coroa Dourada", 10]
+  };
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+
+  function cleanChar(c) {
+    c = c && typeof c === "object" ? c : {};
+    const index = (v, list, def) => Number.isInteger(v) && v >= 0 && v < list.length ? v : def;
+    return {
+      cls: has(CLASSES, c.cls) ? c.cls : "mago",
+      skin: index(c.skin, SKINS, 1),
+      hair: has(HAIRS, c.hair) ? c.hair : "curto",
+      hairColor: index(c.hairColor, HAIR_COLORS, 0),
+      outfit: index(c.outfit, OUTFITS, 0),
+      acc: has(ACCS, c.acc) ? c.acc : "auto"
+    };
+  }
+  const classTitle = (cls, level) => CLASSES[cls][TIERS.filter(t => level >= t).length - 1];
+
+  /* Cada camada é uma lista de [linha, 16 píxeis] */
+  const rows = (from, list) => list.map((r, i) => [from + i, r]);
+  const repeat = (r, n) => Array(n).fill(r);
+  const BODY = rows(2, [".....SSSSSS.....", "....SSSSSSSS....", "....SSSSSSSS....", "....SESSSSES....", "....SSSSSSSS....", "....SSSMMSSS....", ".....SSSSSS.....", "......ssss......",
+    "...CCCCCCCCCC...", "..CCCCCCCCCCCC..", "..SCcCCCCCCcCS..", "..SCcBBBBBBcCS.."]);
+  const LEGS = rows(14, ["....PPPPPPPP....", "....OOO..OOO...."]);
+  const HAIR_MAPS = {
+    curto: rows(1, [".....HHHHHH.....", "....HHHHHHHH....", "....HHHHHHhH....", "....H......H...."]),
+    comprido: rows(1, [".....HHHHHH.....", "....HHHHHHHH....", "...HHHHHHHHHH...", ...repeat("...HH......HH...", 5), ...repeat("...Hh......hH...", 2)]),
+    espetado: rows(0, ["....H..H..H.....", "....HH.HH.HH....", "...HHHHHHHHHH...", "....HHHHHHHHH...", "....H..H...H...."]),
+    capuz: rows(1, [".....HHHHHH.....", "....HHHHHHHH....", "...HHhhhhhhHH...", ...repeat("...Hh......hH...", 5), "...HHh....hHH..."]),
+    chapeu: rows(0, [".......HH.......", "......HHHH......", ".....HHHHHH.....", "....hhhhhhhh....", "..HHHHHHHHHHHH.."])
+  };
+  const ACC_MAPS = {
+    nada: [],
+    faixa: rows(4, ["....RRRRRRRR....", "............R...", "............R..."]),
+    oculos: rows(4, [".....G....G.....", "....GEGGGGEG....", ".....G....G....."]),
+    espada: rows(5, ["..............W.", ...repeat("..............W.", 6), ".............YYY", "..............B."]),
+    cajado: rows(2, [".T..............", "TTT.............", ".T..............", ...repeat(".B..............", 10)]),
+    coroa: rows(0, ["....Y..YY..Y....", "....YYYYYYYY....", "....YRYYYYRY...."])
+  };
+  const ICONS = {
+    check: ["........", "......##", ".....###", "##..###.", "######..", ".####...", "..##....", "........"],
+    bolt: ["....###.", "...###..", "..###...", ".######.", "...###..", "..###...", ".##.....", ".#......"],
+    coin: ["..####..", ".#oooo#.", "#oo##oo#", "#oo#ooo#", "#oo#ooo#", "#oo##oo#", ".#oooo#.", "..####.."],
+    calendar: [".#....#.", "########", "########", "#......#", "#.oo.o.#", "#......#", "#.o.oo.#", "########"],
+    dice: ["########", "#......#", "#.#....#", "#......#", "#..##..#", "#......#", "#....#.#", "########"]
+  };
+
+  const SVGNS = "http://www.w3.org/2000/svg";
+  function svgEl(tag, attrs) {
+    const n = document.createElementNS(SVGNS, tag);
+    Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v));
+    return n;
+  }
+  function paint(parent, layer, colors) {
+    layer.forEach(([y, row]) => [...row].forEach((ch, x) => {
+      if (colors[ch]) parent.append(svgEl("rect", { x, y, width: 1, height: 1, fill: colors[ch] }));
+    }));
+  }
+  function shade(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    return "rgb(" + [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v * .68)).join(",") + ")";
+  }
+  function avatarSvg(c, level) {
+    const unlocked = ACCS[c.acc][1] <= level ? c.acc : "auto";
+    const acc = unlocked !== "auto" ? unlocked : level >= 10 ? "coroa" : level >= 5 ? (c.cls === "mago" ? "cajado" : "espada") : level >= 3 ? "faixa" : "nada";
+    const colors = {
+      S: SKINS[c.skin], s: shade(SKINS[c.skin]), E: "#161021", M: "#8c3b3b", C: OUTFITS[c.outfit], c: shade(OUTFITS[c.outfit]),
+      H: HAIR_COLORS[c.hairColor], h: shade(HAIR_COLORS[c.hairColor]), B: "#7b4f2a", P: "#33406b", O: "#1a1420",
+      R: "#ff5468", G: "#20263c", W: "#dfe8ff", Y: "#ffcf4a", T: "#63f0ff"
+    };
+    const svg = svgEl("svg", { viewBox: "0 0 16 16", "shape-rendering": "crispEdges", "aria-hidden": "true" });
+    const legs = svgEl("g", {});
+    const upper = svgEl("g", { class: "breath" });
+    paint(legs, LEGS, colors);
+    [BODY, HAIR_MAPS[c.hair], ACC_MAPS[acc]].forEach(layer => paint(upper, layer, colors));
+    svg.append(legs, upper);
+    return svg;
+  }
+  function drawIcons() {
+    document.querySelectorAll("[data-icon]").forEach(node => {
+      const svg = svgEl("svg", { viewBox: "0 0 8 8", width: 24, height: 24, "shape-rendering": "crispEdges", "aria-hidden": "true" });
+      paint(svg, rows(0, ICONS[node.dataset.icon]), { "#": "#ffcf4a", o: "#c98a12" });
+      node.replaceChildren(svg);
+    });
+  }
+
+  let avatarKey = "";
+  function renderHud() {
+    const info = levelInfo(data.xp);
+    const c = data.character;
+    $("heroName").textContent = profile || "Herói";
+    $("heroRank").textContent = "Nível " + info.level + " · " + rankFor(info.level);
+    $("heroClass").textContent = classTitle(c.cls, info.level);
+    $("xpBar").style.width = (info.rest / info.need * 100) + "%";
+    $("xpText").textContent = info.rest + " / " + info.need + " XP para o próximo nível";
+    $("xpTotal").textContent = data.xp + " XP no total";
+    const key = JSON.stringify([c, info.level]);
+    if (key !== avatarKey) {
+      avatarKey = key;
+      $("avatar").replaceChildren(avatarSvg(c, info.level));
+    }
+  }
+
+  function characterModal() {
+    if (!profile) return;
+    const draft = { ...data.character };
+    const level = levelInfo(data.xp).level;
+    const preview = el("div", { class: "frame" });
+    const title = el("p", { class: "rank", style: "text-align:center" });
+    const update = () => {
+      preview.replaceChildren(avatarSvg(draft, level));
+      title.textContent = classTitle(draft.cls, level) + " · Nível " + level;
+    };
+    const select = (label, key, options) => {
+      const node = el("select", { onchange: () => { draft[key] = node.value; update(); } }, ...options);
+      node.value = draft[key];
+      return field(label, node);
+    };
+    const swatches = (label, key, colors) => {
+      const buttons = colors.map((color, i) => el("button", {
+        type: "button", class: "swatch", style: "background:" + color, "aria-label": label + " " + (i + 1), "aria-pressed": String(draft[key] === i),
+        onclick: () => {
+          draft[key] = i;
+          buttons.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+          update();
+        }
+      }));
+      return el("div", {}, el("span", { class: "muted" }, label), el("div", { class: "swatches" }, ...buttons));
+    };
+    update();
+    openModal("Criar Personagem", [
+      preview, title,
+      select("Classe", "cls", Object.entries(CLASSES).map(([k, v]) => el("option", { value: k }, v[0]))),
+      swatches("Cor da pele", "skin", SKINS),
+      select("Estilo de cabelo", "hair", Object.entries(HAIRS).map(([k, v]) => el("option", { value: k }, v))),
+      swatches("Cor do cabelo / chapéu", "hairColor", HAIR_COLORS),
+      swatches("Cor da roupa / armadura", "outfit", OUTFITS),
+      select("Acessório", "acc", Object.entries(ACCS).map(([k, v]) => el("option", { value: k, disabled: level < v[1] }, v[0] + (level < v[1] ? " (bloqueado: Nv " + v[1] + ")" : ""))))
+    ], [button("Cancelar", closeModal, " "), submitButton("Guardar")], () => {
+      data.character = cleanChar(draft);
+      closeModal();
+      save();
+    });
+  }
+
+  /* ---------- Sons 8-bit (Web Audio) ---------- */
+  const SOUND_KEY = PREFIX + "sound";
+  let soundOn = true;
+  let audio = null;
+  const SOUNDS = { task: [660, 880], xp: [988, 1319], level: [523, 659, 784, 1047, 784, 1047] };
+  function beep(kind) {
+    if (!soundOn) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      audio = audio || new Ctx();
+      if (audio.state === "suspended") audio.resume().catch(() => {});
+      SOUNDS[kind].forEach((freq, i) => {
+        const at = audio.currentTime + i * .09;
+        const osc = audio.createOscillator();
+        const gain = audio.createGain();
+        osc.type = "square";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(.06, at);
+        gain.gain.exponentialRampToValueAtTime(.001, at + .12);
+        osc.connect(gain).connect(audio.destination);
+        osc.start(at);
+        osc.stop(at + .13);
+      });
+    } catch (e) {}
+  }
+  const soundLabel = () => { $("btnSound").textContent = "Som: " + (soundOn ? "ON" : "OFF"); };
+
+  /* ---------- Validação de dados (carregamento e importação) ---------- */
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const str = (v, max) => String(v == null ? "" : v).slice(0, max);
+  const int = (v, max) => Math.min(max, Math.max(0, Math.round(Number(v) || 0)));
+  const dateStr = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "";
+  const arr = v => Array.isArray(v) ? v.filter(x => x && typeof x === "object") : [];
+  const MAXC = 100000000000;
+
+  function sanitize(d) {
+    d = d && typeof d === "object" ? d : {};
+    return {
+      character: cleanChar(d.character),
+      since: int(d.since, 1e14) || Date.now(),
+      lastBackup: int(d.lastBackup, 1e14),
+      events: arr(d.events).filter(e => validWhen(e.when)).map(e => ({ id: str(e.id, 40) || uid(), title: str(e.title, 120), when: e.when, cat: EVENT_CATS.includes(e.cat) ? e.cat : "Pessoal", note: str(e.note, 160), done: !!e.done })),
+      budget: int(d.budget, MAXC),
+      xp: int(d.xp, 10000000),
+      tasks: arr(d.tasks).map(t => ({ id: str(t.id, 40) || uid(), text: str(t.text, 200), prio: Object.prototype.hasOwnProperty.call(PRIOS, t.prio) ? t.prio : "media", done: !!t.done, doneDate: dateStr(t.doneDate) })),
+      habits: arr(d.habits).map(h => ({ id: str(h.id, 40) || uid(), name: str(h.name, 100), xp: int(h.xp, 500), streak: int(h.streak, 100000), lastDone: dateStr(h.lastDone) })),
+      planned: arr(d.planned).map(p => ({ id: str(p.id, 40) || uid(), name: str(p.name, 80), cents: int(p.cents, MAXC) })),
+      expenses: arr(d.expenses).map(x => ({ id: str(x.id, 40) || uid(), cents: int(x.cents, MAXC), desc: str(x.desc, 100), cat: CATS.includes(x.cat) ? x.cat : "Outro", date: dateStr(x.date) || today() })),
+      vault: arr(d.vault).map(v => ({ id: str(v.id, 40) || uid(), title: str(v.title, 150), link: safeLink(str(v.link, 1000)), cat: VCATS.includes(v.cat) ? v.cat : "Outro", time: [15, 30, 60].includes(Number(v.time)) ? Number(v.time) : 30, done: !!v.done }))
+    };
+  }
+
+  /* ---------- Datas e dinheiro ---------- */
+  function dayKey(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function today() { return dayKey(new Date()); }
+  function yesterday() {
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    return dayKey(d);
+  }
+  const euro = c => new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR" }).format(c / 100);
+  function parseMoney(s) {
+    let v = String(s).replace(/[\s€]/g, "");
+    if (v.includes(",")) v = v.replace(/\./g, "").replace(",", ".");
+    if (!/^\d+(\.\d{1,2})?$/.test(v)) return null;
+    const c = Math.round(Number(v) * 100);
+    return c <= MAXC ? c : null;
+  }
+  const centsToInput = c => c ? (c / 100).toFixed(2).replace(".", ",") : "";
+
+  function safeLink(s) {
+    s = s.trim();
+    if (!s) return "";
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(s)) s = "https://" + s;
+    try {
+      const u = new URL(s);
+      return u.protocol === "http:" || u.protocol === "https:" ? u.href : "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  /* ---------- Estado ---------- */
+  let profile = "";
+  let data = emptyData();
+  let shownDay = today();
+  let selectedMonth = "";
+
+  function loadProfile(name) {
+    profile = name;
+    const raw = store.get(profileKey(name));
+    let parsed = null;
+    if (raw) {
+      try {
+        parsed = JSON.parse(raw);
+      } catch (e) {
+        store.set(profileKey(name) + ":corrupt", raw);
+      }
+    }
+    data = sanitize(parsed);
+    rollover();
+    if (!(raw && !parsed)) store.set(profileKey(name), JSON.stringify(data));
+    $("pastBox").open = false;
+    const i = readIndex();
+    i.active = name;
+    writeIndex(i);
+    selectedMonth = "";
+    $("pick").hidden = true;
+    $("vFilter").value = "0";
+    document.querySelectorAll("form").forEach(f => f.reset());
+    $("budget").value = centsToInput(data.budget);
+    renderAll();
+    startSync();
+  }
+
+  function createProfile(name, budget) {
+    const i = readIndex();
+    const existing = i.names.find(n => profileKey(n) === profileKey(name));
+    if (existing) { loadProfile(existing); return; }
+    i.names.push(name);
+    i.active = name;
+    writeIndex(i);
+    const d = emptyData();
+    d.budget = budget;
+    store.set(profileKey(name), JSON.stringify(d));
+    loadProfile(name);
+  }
+
+  function save() {
+    if (!profile) return;
+    store.set(profileKey(profile), JSON.stringify(data));
+    renderAll();
+    scheduleSync();
+  }
+
+  /* ---------- Criação segura de elementos ---------- */
+  function el(tag, props, ...kids) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (k === "class") n.className = v;
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else if (k in n) n[k] = v;
+      else n.setAttribute(k, v);
+    }
+    n.append(...kids.filter(k => k !== null && k !== undefined && k !== false));
+    return n;
+  }
+  const button = (label, fn, cls) => el("button", { type: "button", class: "btn " + (cls || "small"), onclick: fn }, label);
+  const fill = (node, items, emptyText) => node.replaceChildren(...(items.length ? items : [el("li", { class: "empty" }, emptyText)]));
+
+  /* ---------- Modais e notificações ---------- */
+  function openModal(title, content, actions, onSubmit) {
+    const form = el("form", { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": title },
+      el("h2", {}, title), ...content, el("div", { class: "row" }, ...actions));
+    form.addEventListener("submit", e => { e.preventDefault(); if (onSubmit) onSubmit(); });
+    $("modalRoot").replaceChildren(el("div", { class: "overlay" }, form));
+    const first = form.querySelector("input,select,textarea,button");
+    if (first) first.focus();
+  }
+  const closeModal = () => $("modalRoot").replaceChildren();
+  const submitButton = (label, cls) => el("button", { type: "submit", class: "btn " + (cls || "primary") }, label);
+  const field = (label, input) => el("label", { class: "field" }, el("span", { class: "muted" }, label), input);
+
+  function confirmModal(title, text, okLabel, onOk) {
+    openModal(title, [el("p", {}, text)],
+      [button("Cancelar", closeModal, " "), submitButton(okLabel, "danger")],
+      () => { closeModal(); onOk(); });
+  }
+
+  let toastTimer;
+  function toast(text, cls) {
+    clearTimeout(toastTimer);
+    $("toastRoot").replaceChildren(el("div", { class: "toast " + (cls || "") }, text));
+    toastTimer = setTimeout(() => $("toastRoot").replaceChildren(), cls === "level" ? 4000 : 2500);
+  }
+
+  function welcomeModal(canCancel) {
+    const name = el("input", { maxLength: 40, autocomplete: "off" });
+    const budget = el("input", { inputMode: "decimal", autocomplete: "off", placeholder: "0,00" });
+    const error = el("p", { class: "error" });
+    const skip = () => {
+      const names = readIndex().names.map(profileKey);
+      let n = "Eu", i = 2;
+      while (names.includes(profileKey(n))) n = "Eu " + i++;
+      closeModal();
+      createProfile(n, 0);
+    };
+    openModal(canCancel ? "Novo perfil" : "Bem-vindo!", [
+      field("Como te chamas?", name),
+      field("Qual é a tua mesada/orçamento mensal? (€)", budget),
+      el("p", { class: "muted" }, "Os dados ficam apenas neste navegador."),
+      error
+    ], [
+      canCancel ? button("Cancelar", profileModal, " ") : button("Saltar", skip, " "),
+      submitButton("Começar")
+    ], () => {
+      const n = name.value.trim();
+      const b = budget.value.trim() ? parseMoney(budget.value) : 0;
+      if (!n) { error.textContent = "Escreve o teu nome."; return; }
+      if (b === null) { error.textContent = "Valor inválido. Exemplo: 150 ou 150,50"; return; }
+      if (readIndex().names.some(x => profileKey(x) === profileKey(n))) { error.textContent = "Já existe um perfil com esse nome."; return; }
+      closeModal();
+      createProfile(n, b);
+    });
+  }
+
+  function profileModal() {
+    const list = readIndex().names.map(n =>
+      button(n + (n === profile ? "  ✓" : ""), () => { closeModal(); loadProfile(n); }, n === profile ? "primary" : " "));
+    openModal("Trocar Perfil",
+      [el("p", { class: "muted" }, "Cada perfil tem os seus próprios dados neste dispositivo."), ...list],
+      [button("+ Novo perfil", () => welcomeModal(true), " "), button("Fechar", closeModal, " ")]);
+  }
+
+  /* ---------- Micro-animações ---------- */
+  const pointer = { x: innerWidth / 2, y: innerHeight / 2 };
+  document.addEventListener("click", e => {
+    if (e.clientX || e.clientY) { pointer.x = e.clientX; pointer.y = e.clientY; return; }
+    const r = e.target.getBoundingClientRect();
+    pointer.x = r.left + r.width / 2;
+    pointer.y = r.top + r.height / 2;
+  }, true);
+  const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function floatText(text, color, at) {
+    const n = el("div", { class: "float" }, text);
+    n.style.color = color;
+    document.body.append(n);
+    n.style.left = Math.max(8, Math.min(innerWidth - n.offsetWidth - 8, at.x - n.offsetWidth / 2)) + "px";
+    n.style.top = Math.max(40, at.y - 24) + "px";
+    if (!calm() && n.animate) {
+      n.animate([
+        { transform: "translateY(0) scale(.7)", opacity: 0 },
+        { transform: "translateY(-18px) scale(1.15)", opacity: 1, offset: .2 },
+        { transform: "translateY(-70px) scale(1)", opacity: 0 }
+      ], { duration: 1200, easing: "ease-out", fill: "forwards" });
+    }
+    setTimeout(() => n.remove(), 1200);
+    try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) {}
+  }
+
+  function confetti() {
+    if (calm() || !document.body.animate) return;
+    const colors = ["#ffcf4a", "#3ddc84", "#ff5468", "#63c7ff", "#c65bd6"];
+    for (let i = 0; i < 70; i++) {
+      const n = el("div", { class: "bit" });
+      n.style.left = innerWidth / 2 + "px";
+      n.style.top = innerHeight * .45 + "px";
+      n.style.background = colors[i % colors.length];
+      document.body.append(n);
+      const dx = (Math.random() - .5) * Math.min(innerWidth, 700);
+      const dy = -60 - Math.random() * 220;
+      const anim = n.animate([
+        { transform: "translate(0,0) rotate(0deg)", opacity: 1 },
+        { transform: "translate(" + dx * .7 + "px," + dy + "px) rotate(180deg)", opacity: 1, offset: .4 },
+        { transform: "translate(" + dx + "px," + (dy + 380) + "px) rotate(360deg)", opacity: 0 }
+      ], { duration: 1100 + Math.random() * 600, easing: "cubic-bezier(.25,.6,.5,1)", fill: "forwards" });
+      anim.onfinish = () => n.remove();
+    }
+  }
+
+  function showTab(name) {
+    document.querySelectorAll("nav button").forEach(o => {
+      o.setAttribute("aria-selected", String(o.dataset.tab === name));
+      $("tab-" + o.dataset.tab).hidden = o.dataset.tab !== name;
+    });
+  }
+
+  /* ---------- Eventos e contagens decrescentes ---------- */
+  const eventTime = e => new Date(e.when).getTime();
+  const upcomingEvents = () => data.events.filter(e => !e.done && eventTime(e) > Date.now()).sort((a, b) => eventTime(a) - eventTime(b));
+  const isUrgent = e => eventTime(e) - Date.now() < 86400000;
+  const whenText = e => new Date(e.when).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+
+  function countdown(e) {
+    const left = Math.max(0, Math.floor((eventTime(e) - Date.now()) / 1000));
+    const d = Math.floor(left / 86400), h = Math.floor(left % 86400 / 3600), m = Math.floor(left % 3600 / 60);
+    const rest = d ? d + "d " + h + "h" : h ? h + "h " + m + "m" : m + "m " + String(left % 60).padStart(2, "0") + "s";
+    if (dayKey(new Date(e.when)) === today()) return "Hoje às " + e.when.slice(11) + " · faltam " + rest;
+    return "Faltam " + rest;
+  }
+
+  let eventState = "";
+  const stateOfEvents = () => today() + upcomingEvents().map(e => e.id + (isUrgent(e) ? "!" : "")).join();
+
+  function removeEvent(e) {
+    confirmModal("Apagar evento", "Apagar “" + e.title + "”?", "Apagar", () => {
+      data.events = data.events.filter(x => x.id !== e.id);
+      save();
+    });
+  }
+
+  function concludeEvent(id) {
+    const e = data.events.find(x => x.id === id);
+    if (!e || e.done || eventTime(e) > Date.now()) return;
+    e.done = true;
+    gainXp(15, e.title);
+  }
+
+  function eventItem(e, past) {
+    return el("li", { class: "item" + (e.done ? " done" : !past && isUrgent(e) ? " urgent" : "") },
+      el("div", { class: "main" },
+        el("div", { class: "title" }, e.title),
+        !past && el("span", { class: "count", "data-event": e.id }, countdown(e)),
+        el("div", { class: "meta" }, e.cat + " · " + whenText(e)),
+        e.note && el("div", { class: "meta" }, e.note)),
+      el("div", { class: "actions" },
+        past && !e.done && button("Concluir +15 XP", () => concludeEvent(e.id), "small primary"),
+        button("Apagar", () => removeEvent(e), "small danger")));
+  }
+
+  function renderEvents() {
+    const next = upcomingEvents();
+    const ids = new Set(next.map(e => e.id));
+    const past = data.events.filter(e => !ids.has(e.id)).sort((a, b) => (a.done - b.done) || (eventTime(b) - eventTime(a)));
+    fill($("eventList"), next.map(e => eventItem(e, false)), "Nada agendado. Marca o próximo evento.");
+    fill($("pastList"), past.map(e => eventItem(e, true)), "Ainda não há eventos passados.");
+    const pending = past.filter(e => !e.done).length;
+    $("pastTitle").textContent = "Concluídos / Passados (" + past.length + ")" + (pending ? " · " + pending + " por concluir" : "");
+    const first = next[0];
+    $("nextTitle").textContent = first ? first.title : "Sem eventos agendados";
+    $("nextCount").textContent = first ? countdown(first) : "+ Agendar";
+    $("nextEvent").classList.toggle("urgent", !!first && isUrgent(first));
+    eventState = stateOfEvents();
+  }
+
+  function tick() {
+    if (!profile) return;
+    if (today() !== shownDay) { rollover(); renderAll(); return; }
+    if (stateOfEvents() !== eventState) { renderEvents(); return; }
+    document.querySelectorAll("[data-event]").forEach(n => {
+      const e = data.events.find(x => x.id === n.dataset.event);
+      if (e) n.textContent = countdown(e);
+    });
+    const first = upcomingEvents()[0];
+    if (first) $("nextCount").textContent = countdown(first);
+  }
+
+  /* ---------- Viragem de dia e lembrete de backup ---------- */
+  function rollover() {
+    let changed = false;
+    data.habits.forEach(h => {
+      if (h.streak && currentStreak(h) === 0) { h.streak = 0; changed = true; }
+    });
+    if (changed) store.set(profileKey(profile), JSON.stringify(data));
+  }
+
+  function renderBackup() {
+    const late = !!profile && Date.now() - (data.lastBackup || data.since) > 7 * 86400000;
+    $("btnExport").classList.toggle("warn", late);
+    $("btnExport").title = late ? "Não exportas um backup há mais de 7 dias" : "";
+  }
+
+  function markBackup(name) {
+    if (name !== profile) return;
+    data.lastBackup = Date.now();
+    save();
+  }
+
+  /* ---------- Sync / Cloud (Firebase Realtime Database, cifrado no dispositivo) ----------
+     Opcional. Quem distribui a app pode pôr aqui o endereço da sua base de dados,
+     para que os utilizadores não tenham de criar uma. */
+  const DEFAULT_DB_URL = "";
+  const RULES = JSON.stringify({
+    rules: {
+      lifebit: {
+        "$id": {
+          ".read": "$id.length === 64",
+          ".write": "$id.length === 64",
+          ".validate": "newData.hasChildren(['rev','by','data']) && newData.child('data').isString() && newData.child('data').val().length < 1500000 && (data.exists() ? newData.child('rev').val() === data.child('rev').val() + 1 : newData.child('rev').val() === 1)"
+        }
+      }
+    }
+  }, null, 2);
+  const COLLECTIONS = ["tasks", "habits", "planned", "expenses", "vault", "events"];
+  const inPreview = !!(window.claude && window.claude.use);
+  const syncKey = name => PREFIX + "sync:" + name.trim().toLocaleLowerCase("pt");
+  let stream = null;
+  let syncTimer = 0;
+  let syncRunning = null;
+  let syncAgain = false;
+  let syncError = "";
+
+  function readSync(name) {
+    try {
+      const c = JSON.parse(store.get(syncKey(name)));
+      if (c && c.url && c.secret) return c;
+    } catch (e) {}
+    return null;
+  }
+  const writeSync = (name, cfg) => store.set(syncKey(name), JSON.stringify(cfg));
+
+  function setSync(state) {
+    const labels = { off: "Offline", ok: "Sincronizado", busy: "A atualizar" };
+    $("btnSync").className = "btn sync " + state;
+    $("syncLabel").textContent = "Sync / Cloud · " + labels[state];
+    $("btnSync").title = syncError;
+  }
+
+  /* --- Código de emparelhamento e cifra --- */
+  const toB64 = bytes => {
+    let text = "";
+    for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192));
+    return btoa(text);
+  };
+  const fromB64 = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
+  function randomSecret() {
+    const alphabet = "abcdefghjkmnpqrstuvwxyz23456789ABCDEFGHJKLMNPQRSTUVWXYZ-_";
+    let out = "";
+    while (out.length < 40) {
+      const b = crypto.getRandomValues(new Uint8Array(1))[0];
+      if (b < alphabet.length * 4) out += alphabet[b % alphabet.length];
+    }
+    return out;
+  }
+  function cleanUrl(text) {
+    try {
+      const u = new URL(text.trim());
+      const firebase = u.protocol === "https:" && /\.(firebaseio\.com|firebasedatabase\.app)$/.test(u.hostname);
+      const local = u.hostname === "127.0.0.1" || u.hostname === "localhost";
+      return firebase || local ? u.origin : "";
+    } catch (e) {
+      return "";
+    }
+  }
+  const makeCode = cfg => "LB1." + toB64(new TextEncoder().encode(cfg.url)) + "." + cfg.secret;
+  function readCode(text) {
+    try {
+      const [tag, url, secret] = text.replace(/\s/g, "").split(".");
+      if (tag !== "LB1" || !/^[\w-]{40}$/.test(secret)) return null;
+      const clean = cleanUrl(new TextDecoder().decode(fromB64(url)));
+      return clean ? { url: clean, secret } : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  const digest = async text => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
+  async function keys(secret) {
+    const id = [...await digest("lifebit-id:" + secret)].map(b => b.toString(16).padStart(2, "0")).join("");
+    const key = await crypto.subtle.importKey("raw", await digest("lifebit-key:" + secret), "AES-GCM", false, ["encrypt", "decrypt"]);
+    return { id, key };
+  }
+  async function encrypt(key, value) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const body = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(value))));
+    const all = new Uint8Array(12 + body.length);
+    all.set(iv);
+    all.set(body, 12);
+    return toB64(all);
+  }
+  async function decrypt(key, text) {
+    const all = fromB64(text);
+    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: all.subarray(0, 12) }, key, all.subarray(12));
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+  async function request(url, options) {
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), 12000);
+    try {
+      return await fetch(url, { cache: "no-store", signal: stop.signal, ...options });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  /* --- Junção de alterações (base = último estado comum) --- */
+  function canon(v) {
+    if (Array.isArray(v)) return "[" + v.map(canon).join() + "]";
+    if (v && typeof v === "object") return "{" + Object.keys(v).sort().map(k => JSON.stringify(k) + ":" + canon(v[k])).join() + "}";
+    return JSON.stringify(v);
+  }
+  const same = (a, b) => canon(a) === canon(b);
+  const pick = (base, mine, theirs) => same(mine, base) ? theirs : mine;
+
+  function mergeData(base, mine, theirs) {
+    const out = {
+      character: pick(base.character, mine.character, theirs.character),
+      budget: pick(base.budget, mine.budget, theirs.budget),
+      since: Math.min(mine.since, theirs.since),
+      lastBackup: Math.max(mine.lastBackup, theirs.lastBackup)
+    };
+    let twice = 0;
+    COLLECTIONS.forEach(name => {
+      const map = list => new Map(list.map(x => [x.id, x]));
+      const b = map(base[name]), m = map(mine[name]), t = map(theirs[name]);
+      const ids = new Set([...theirs[name].map(x => x.id), ...mine[name].map(x => x.id)]);
+      out[name] = [];
+      ids.forEach(id => {
+        const o = b.get(id), a = m.get(id), r = t.get(id);
+        if (!a || !r) {
+          const left = a || r;
+          if (!o || !same(left, o)) out[name].push(left);
+          return;
+        }
+        const item = {};
+        Object.keys(r).forEach(k => { item[k] = pick(o && o[k], a[k], r[k]); });
+        if (name === "habits") {
+          const newest = a.lastDone >= r.lastDone ? a : r;
+          item.lastDone = newest.lastDone;
+          if (a.lastDone !== r.lastDone) item.streak = newest.streak;
+          if (o && a.lastDone === r.lastDone && a.lastDone !== o.lastDone) twice += a.xp;
+        }
+        if (name === "events") {
+          item.done = a.done || r.done;
+          if (o && a.done && r.done && !o.done) twice += 15;
+        }
+        out[name].push(item);
+      });
+    });
+    out.xp = Math.max(0, theirs.xp + mine.xp - base.xp - twice);
+    return sanitize(out);
+  }
+
+  function applyData(next) {
+    data = next;
+    store.set(profileKey(profile), JSON.stringify(data));
+    if (document.activeElement !== $("budget")) $("budget").value = centsToInput(data.budget);
+    renderAll();
+  }
+  const localData = () => {
+    try {
+      return sanitize(JSON.parse(store.get(profileKey(profile))));
+    } catch (e) {
+      return data;
+    }
+  };
+
+  async function exchange(name) {
+    let cfg = readSync(name);
+    if (!cfg) return;
+    const { id, key } = await keys(cfg.secret);
+    const url = cfg.url + "/lifebit/" + id + ".json";
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const res = await request(url);
+      if (!res.ok) throw new Error("A base de dados recusou a leitura. Confirma o endereço e as regras.");
+      const doc = await res.json();
+      const remote = doc ? sanitize((await decrypt(key, doc.data)).data) : null;
+      cfg = readSync(name);
+      if (!cfg || profile !== name) return;
+      if (!doc && cfg.rev > 0) throw new Error("A cópia na nuvem foi apagada. Desliga a sincronização e cria um novo código.");
+      /* A minha última escrita chegou, mesmo que a resposta se tenha perdido */
+      if (doc && cfg.pending && doc.by === cfg.pending.by) cfg.base = cfg.pending.base;
+      delete cfg.pending;
+      let merged = localData();
+      if (remote) {
+        merged = mergeData(cfg.base ? sanitize(cfg.base) : remote, merged, remote);
+        cfg.base = remote;
+        cfg.rev = doc.rev;
+        writeSync(name, cfg);
+        if (!same(merged, data)) applyData(merged);
+        if (same(merged, remote)) return;
+      }
+      const by = uid();
+      const body = JSON.stringify({ rev: doc ? doc.rev + 1 : 1, by, data: await encrypt(key, { name, data: merged }) });
+      cfg.pending = { by, base: merged };
+      writeSync(name, cfg);
+      const put = await request(url, { method: "PUT", body });
+      cfg = readSync(name);
+      if (!cfg) return;
+      if (put.ok) {
+        cfg.base = merged;
+        cfg.rev = doc ? doc.rev + 1 : 1;
+        delete cfg.pending;
+        writeSync(name, cfg);
+        return;
+      }
+      if (put.status !== 401 && put.status !== 403 && put.status !== 412) throw new Error("Erro " + put.status + " ao gravar na nuvem.");
+    }
+    throw new Error("A base de dados recusou a gravação. Confirma as regras.");
+  }
+
+  function syncNow() {
+    if (!profile || inPreview || !readSync(profile)) return Promise.resolve();
+    if (syncRunning) { syncAgain = true; return syncRunning; }
+    const name = profile;
+    setSync("busy");
+    const run = () => exchange(name);
+    syncRunning = (navigator.locks ? navigator.locks.request("lifebit-sync", run) : run())
+      .then(() => { syncError = ""; }, e => {
+        syncError = e && e.name !== "TypeError" && e.name !== "AbortError" && e.message ? e.message : "Sem ligação. Volto a tentar sozinho.";
+      })
+      .then(() => {
+        syncRunning = null;
+        if (profile === name && readSync(name)) setSync(syncError ? "off" : "ok");
+        if (syncAgain) { syncAgain = false; scheduleSync(); }
+      });
+    return syncRunning;
+  }
+  function scheduleSync() {
+    if (!profile || inPreview || !readSync(profile)) return;
+    clearTimeout(syncTimer);
+    setSync("busy");
+    syncTimer = setTimeout(syncNow, 600);
+  }
+
+  function stopSync() {
+    clearTimeout(syncTimer);
+    if (stream) { stream.close(); stream = null; }
+    syncError = "";
+    setSync("off");
+  }
+  async function startSync() {
+    stopSync();
+    const name = profile;
+    const cfg = name && !inPreview && readSync(name);
+    if (!cfg) return;
+    syncNow();
+    if (!window.EventSource || !window.crypto || !crypto.subtle) return;
+    const { id } = await keys(cfg.secret);
+    if (profile !== name || !readSync(name)) return;
+    if (stream) stream.close();
+    stream = new EventSource(cfg.url + "/lifebit/" + id + "/rev.json");
+    stream.addEventListener("put", e => {
+      try {
+        const current = readSync(name);
+        if (current && JSON.parse(e.data).data !== current.rev) syncNow();
+      } catch (err) {}
+    });
+  }
+  /* Rede de segurança caso a ligação em tempo real caia */
+  setInterval(() => {
+    if (!document.hidden && (!stream || stream.readyState !== 1 || syncError)) syncNow();
+  }, 15000);
+  window.addEventListener("online", () => startSync());
+  window.addEventListener("offline", () => { if (readSync(profile)) setSync("off"); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) syncNow(); });
+
+  async function createPairing(address) {
+    const url = cleanUrl(address);
+    if (!url) throw new Error("Endereço inválido. Copia o que termina em firebaseio.com ou firebasedatabase.app.");
+    const name = profile;
+    writeSync(name, { url, secret: randomSecret(), rev: 0, base: null });
+    await startSync();
+    await syncNow();
+    if (syncError) {
+      const message = syncError;
+      store.del(syncKey(name));
+      stopSync();
+      throw new Error(message);
+    }
+  }
+
+  async function joinPairing(code) {
+    const pair = readCode(code);
+    if (!pair) throw new Error("Código inválido. Copia o código completo do outro dispositivo.");
+    const { id, key } = await keys(pair.secret);
+    const res = await request(pair.url + "/lifebit/" + id + ".json");
+    const doc = res.ok ? await res.json() : null;
+    if (!doc) throw new Error("Não encontrei esse perfil na nuvem.");
+    const payload = await decrypt(key, doc.data);
+    const remote = sanitize(payload.data);
+    const index = readIndex();
+    let name = str(payload.name, 40).trim() || "Eu";
+    let n = 2;
+    const taken = x => index.names.some(o => profileKey(o) === profileKey(x));
+    const original = name;
+    /* Um perfil local nunca é substituído; um perfil vazio e não ligado pode ser reutilizado */
+    const unused = x => {
+      const found = index.names.find(o => profileKey(o) === profileKey(x));
+      if (!found || readSync(found)) return false;
+      try {
+        const d = sanitize(JSON.parse(store.get(profileKey(found))));
+        return !d.budget && !d.xp && COLLECTIONS.every(c => !d[c].length);
+      } catch (e) {
+        return false;
+      }
+    };
+    while (taken(name) && !unused(name)) name = original.slice(0, 36) + " " + n++;
+    if (!taken(name)) index.names.push(name);
+    name = index.names.find(o => profileKey(o) === profileKey(name));
+    writeIndex(index);
+    store.set(profileKey(name), JSON.stringify(remote));
+    writeSync(name, { url: pair.url, secret: pair.secret, rev: doc.rev, base: remote });
+    loadProfile(name);
+  }
+
+  function copyText(text, field) {
+    field.select();
+    const fail = () => toast("Copia o texto selecionado manualmente");
+    if (!navigator.clipboard) { fail(); return; }
+    navigator.clipboard.writeText(text).then(() => toast("Copiado"), fail);
+  }
+
+  function syncModal() {
+    if (!profile) return;
+    const close = button("Fechar", closeModal, " ");
+    if (inPreview) {
+      openModal("Sync / Cloud", [
+        el("p", {}, "Esta pré-visualização bloqueia ligações externas, por isso aqui a app funciona só neste navegador."),
+        el("p", {}, "Para sincronizar: exporta um backup, abre o ficheiro LifeBit.html descarregado (ou o teu endereço alojado), importa o backup e carrega em Sync / Cloud.")
+      ], [close]);
+      return;
+    }
+    if (!window.crypto || !crypto.subtle) {
+      openModal("Sync / Cloud", [el("p", {}, "Este navegador não permite cifrar aqui. Abre a app por um endereço https ou num navegador atualizado.")], [close]);
+      return;
+    }
+    const cfg = readSync(profile);
+    const error = el("p", { class: "error" }, cfg ? syncError : "");
+    if (cfg) {
+      const code = el("input", { value: makeCode(cfg), readOnly: true });
+      openModal("Sync / Cloud", [
+        el("p", {}, syncError ? "Ligado, mas sem sincronizar neste momento." : "Este perfil está ligado. Cola o código no outro dispositivo."),
+        field("Código Secreto de Perfil", code),
+        button("Copiar código", () => copyText(code.value, code), "primary"),
+        el("p", { class: "muted" }, "Quem tiver este código vê e altera os teus dados. Não o partilhes."),
+        button("Sincronizar agora", () => { startSync(); closeModal(); }, " "),
+        button("Desligar neste dispositivo", () => { store.del(syncKey(profile)); stopSync(); closeModal(); toast("Sincronização desligada"); }, " "),
+        button("Apagar cópia na nuvem", () => confirmModal("Apagar cópia na nuvem", "A cópia online é apagada e a sincronização termina. Os dados locais mantêm-se.", "Apagar", async () => {
+          try {
+            const { id } = await keys(cfg.secret);
+            stopSync();
+            const res = await request(cfg.url + "/lifebit/" + id + ".json", { method: "DELETE" });
+            if (!res.ok) throw new Error();
+            store.del(syncKey(profile));
+            toast("Cópia na nuvem apagada");
+          } catch (e) {
+            startSync();
+            toast("Não foi possível apagar. Tenta mais tarde.");
+          }
+        }), "danger"),
+        error
+      ], [close]);
+      return;
+    }
+    const address = el("input", { value: DEFAULT_DB_URL, inputMode: "url", autocomplete: "off", placeholder: "https://o-teu-projeto-default-rtdb...firebasedatabase.app" });
+    const code = el("input", { autocomplete: "off", placeholder: "LB1...." });
+    const run = async action => {
+      error.textContent = "A ligar…";
+      try {
+        await action();
+        if (action === create) syncModal();
+        else { closeModal(); toast("Dispositivo emparelhado"); }
+      } catch (e) {
+        error.textContent = e && e.name !== "TypeError" && e.name !== "AbortError" && e.message ? e.message : "Sem ligação à base de dados. Confirma a Internet e o endereço.";
+      }
+    };
+    const create = () => createPairing(address.value);
+    const join = () => joinPairing(code.value);
+    const rules = el("textarea", { class: "rules", value: RULES, readOnly: true });
+    openModal("Sync / Cloud", [
+      el("h3", {}, "1.º dispositivo"),
+      DEFAULT_DB_URL ? null : field("Endereço da tua base de dados Firebase", address),
+      button("Gerar Código Secreto", () => run(create), "primary"),
+      el("h3", {}, "2.º dispositivo"),
+      field("Cola aqui o código", code),
+      button("Emparelhar", () => run(join), " "),
+      error,
+      DEFAULT_DB_URL ? null : el("details", {},
+        el("summary", {}, "Criar a base de dados grátis"),
+        el("ol", {},
+          el("li", {}, "Abre console.firebase.google.com e cria um projeto (plano Spark, sem cartão; podes desligar o Analytics)."),
+          el("li", {}, "Procura Realtime Database e carrega em Criar base de dados."),
+          el("li", {}, "Escolhe a região europe-west1 e o modo bloqueado."),
+          el("li", {}, "No separador Regras, substitui tudo pelo texto abaixo e carrega em Publicar."),
+          el("li", {}, "Copia o endereço da base de dados e cola-o acima.")),
+        rules,
+        button("Copiar regras", () => copyText(RULES, rules)))
+    ].filter(Boolean), [close], () => run(document.activeElement === code ? join : create));
+  }
+
+  /* ---------- Tarefas ---------- */
+  function renderTasks() {
+    const t = today();
+    const daily = data.tasks.filter(x => !x.done || x.doneDate === t);
+    const done = daily.filter(x => x.done).length;
+    $("taskCount").textContent = done + "/" + daily.length + " tarefas concluídas hoje";
+    $("taskBar").style.width = (daily.length ? done / daily.length * 100 : 0) + "%";
+    $("clearDone").disabled = !data.tasks.some(x => x.done);
+    const order = { alta: 0, media: 1, baixa: 2 };
+    const sorted = [...data.tasks].sort((a, b) => (a.done - b.done) || (order[a.prio] - order[b.prio]));
+    fill($("taskList"), sorted.map(task => el("li", { class: "item" + (task.done ? " done" : "") },
+      el("input", { type: "checkbox", checked: task.done, "aria-label": "Concluir " + task.text, onchange: e => {
+        task.done = e.target.checked;
+        task.doneDate = task.done ? today() : "";
+        if (task.done) { beep("task"); floatText("Feito!", "var(--emerald)", pointer); }
+        save();
+      } }),
+      el("div", { class: "main" }, el("div", { class: "title" }, task.text), el("span", { class: "tag " + task.prio }, PRIOS[task.prio])),
+      el("div", { class: "actions" },
+        button("Editar", () => editTask(task)),
+        button("Apagar", () => { data.tasks = data.tasks.filter(x => x.id !== task.id); save(); }, "small danger"))
+    )), "Sem tarefas. Adiciona a primeira.");
+  }
+
+  function editTask(task) {
+    const text = el("input", { value: task.text, maxLength: 200, required: true });
+    const prio = el("select", {}, ...Object.entries(PRIOS).map(([v, l]) => el("option", { value: v }, l)));
+    prio.value = task.prio;
+    openModal("Editar tarefa", [field("Tarefa", text), field("Prioridade", prio)],
+      [button("Cancelar", closeModal, " "), submitButton("Guardar")],
+      () => {
+        if (!text.value.trim()) return;
+        const current = data.tasks.find(x => x.id === task.id);
+        if (current) { current.text = text.value.trim(); current.prio = prio.value; }
+        closeModal();
+        save();
+      });
+  }
+
+  /* ---------- Hábitos e níveis ---------- */
+  function levelInfo(xp) {
+    let level = 1, need = 100, rest = xp;
+    while (rest >= need) {
+      rest -= need;
+      level++;
+      need = 100 + (level - 1) * 25;
+    }
+    return { level, rest, need };
+  }
+  const rankFor = level => RANKS.find(r => level >= r[0])[1];
+  const currentStreak = h => h.lastDone && h.lastDone >= yesterday() ? h.streak : 0;
+
+  function gainXp(amount, label) {
+    const before = levelInfo(data.xp).level;
+    data.xp += amount;
+    const after = levelInfo(data.xp).level;
+    const at = { ...pointer };
+    save();
+    floatText("+" + amount + " XP!", "var(--gold)", at);
+    beep(after > before ? "level" : "xp");
+    const unlocked = Object.values(ACCS).filter(a => a[1] > before && a[1] <= after).map(a => a[0]);
+    if (after > before) {
+      confetti();
+      toast("★ Subiste para o Nível " + after + " — " + rankFor(after) + "!" + (unlocked.length ? " Desbloqueado: " + unlocked.join(", ") : ""), "level");
+    } else toast("+" + amount + " XP · " + label);
+  }
+
+  function completeHabit(id) {
+    const h = data.habits.find(x => x.id === id);
+    if (!h || h.lastDone >= today()) return;
+    h.streak = currentStreak(h) + 1;
+    h.lastDone = today();
+    gainXp(h.xp, h.name);
+  }
+
+  function renderHabits() {
+    fill($("habitList"), data.habits.map(h => {
+      const done = h.lastDone >= today();
+      const streak = currentStreak(h);
+      return el("li", { class: "item" },
+        el("div", { class: "main" },
+          el("div", {}, h.name),
+          el("div", { class: "meta" }, "+" + h.xp + " XP · 🔥 " + streak + (streak === 1 ? " dia" : " dias") + " seguidos")),
+        el("div", { class: "actions" },
+          el("button", { type: "button", class: "btn small" + (done ? "" : " primary"), disabled: done, onclick: () => completeHabit(h.id) }, done ? "Feito hoje ✓" : "Fiz hoje"),
+          button("Apagar", () => confirmModal("Apagar hábito", "Apagar “" + h.name + "”? O XP já ganho mantém-se.", "Apagar", () => {
+            data.habits = data.habits.filter(x => x.id !== h.id);
+            save();
+          }), "small danger")));
+    }), "Cria um hábito para começares a ganhar XP.");
+  }
+
+  /* ---------- Mesada e gastos ---------- */
+  const monthName = key => {
+    const [y, m] = key.split("-").map(Number);
+    return new Date(y, m - 1, 1).toLocaleDateString("pt-PT", { month: "long", year: "numeric" });
+  };
+  const sum = list => list.reduce((s, x) => s + x.cents, 0);
+
+  function renderMoney() {
+    const now = new Date();
+    const month = today().slice(0, 7);
+    const monthly = data.expenses.filter(x => x.date.startsWith(month));
+    const planned = sum(data.planned);
+    const spent = sum(monthly);
+    const free = data.budget - planned - spent;
+    const days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1;
+    $("freeVal").textContent = euro(free);
+    $("goldVal").textContent = euro(free);
+    $("goldBox").classList.toggle("neg", free < 0);
+    $("freeBox").classList.toggle("neg", free < 0);
+    $("freeInfo").textContent = euro(data.budget) + " − " + euro(planned) + " fixos − " + euro(spent) + " variáveis";
+    $("dailyVal").textContent = euro(Math.max(0, Math.floor(free / days)));
+    $("dailyInfo").textContent = (free < 0 ? "Orçamento ultrapassado. " : "") + (days === 1 ? "Último dia do mês" : days + " dias restantes no mês");
+    $("planTotal").textContent = "Total: " + euro(planned);
+    fill($("planList"), data.planned.map(p => el("li", { class: "item" },
+      el("div", { class: "main" }, p.name),
+      el("span", { class: "money" }, euro(p.cents)),
+      button("Apagar", () => { data.planned = data.planned.filter(x => x.id !== p.id); save(); }, "small danger")
+    )), "Sem gastos fixos.");
+
+    const months = [...new Set([month, ...data.expenses.map(x => x.date.slice(0, 7))])].sort().reverse();
+    if (!months.includes(selectedMonth)) selectedMonth = month;
+    $("month").replaceChildren(...months.map(m => el("option", { value: m }, monthName(m))));
+    $("month").value = selectedMonth;
+    const shown = data.expenses.filter(x => x.date.startsWith(selectedMonth));
+    const totals = CATS.map(c => [c, sum(shown.filter(x => x.cat === c))]).filter(t => t[1] > 0).sort((a, b) => b[1] - a[1]);
+    const max = totals.length ? totals[0][1] : 1;
+    $("chart").replaceChildren(...(totals.length ? totals.map(([cat, cents]) => {
+      const inner = el("i", {});
+      inner.style.width = (cents / max * 100) + "%";
+      return el("div", { class: "line" }, el("span", {}, cat), el("div", { class: "bar" }, inner), el("span", { class: "money" }, euro(cents)));
+    }) : [el("div", { class: "empty" }, "Sem gastos neste mês.")]));
+    const history = [...shown].reverse().sort((a, b) => b.date.localeCompare(a.date));
+    fill($("expList"), history.map(x => el("li", { class: "item" },
+      el("div", { class: "main" }, el("div", {}, x.desc), el("div", { class: "meta" }, x.cat + " · " + x.date.split("-").reverse().join("/"))),
+      el("span", { class: "money" }, euro(x.cents)),
+      button("Apagar", () => confirmModal("Apagar gasto", "Apagar “" + x.desc + "” (" + euro(x.cents) + ")?", "Apagar", () => {
+        data.expenses = data.expenses.filter(y => y.id !== x.id);
+        save();
+      }), "small danger")
+    )), "Sem registos neste mês.");
+  }
+
+  /* ---------- Cofre e decisor ---------- */
+  function fitting() {
+    const max = Number($("vFilter").value);
+    if (!max || max === 60) return data.vault;
+    return data.vault.filter(v => v.time <= max);
+  }
+  const linkNode = v => v.link ? el("a", { href: v.link, target: "_blank", rel: "noopener noreferrer" }, "Abrir link ↗") : null;
+
+  function renderVault() {
+    const items = [...fitting()].sort((a, b) => a.done - b.done);
+    fill($("vaultList"), items.map(v => el("li", { class: "item" + (v.done ? " done" : "") },
+      el("div", { class: "main" },
+        el("div", { class: "title" }, v.title),
+        el("div", { class: "meta" }, v.cat + " · " + TIMES[v.time] + " "),
+        linkNode(v)),
+      el("div", { class: "actions" },
+        button(v.done ? "Repor" : "Feito", () => { v.done = !v.done; $("pick").hidden = true; save(); }),
+        button("Apagar", () => { data.vault = data.vault.filter(x => x.id !== v.id); $("pick").hidden = true; save(); }, "small danger"))
+    )), data.vault.length ? "Nada para o tempo selecionado." : "O cofre está vazio. Guarda a primeira ideia.");
+  }
+
+  let lastPick = "";
+  function draw() {
+    let pool = fitting().filter(v => !v.done);
+    if (pool.length > 1) pool = pool.filter(v => v.id !== lastPick);
+    const box = $("pick");
+    box.hidden = false;
+    if (!pool.length) {
+      box.replaceChildren(el("p", {}, "Não há sugestões por fazer para este tempo."));
+      return;
+    }
+    const v = pool[Math.floor(Math.random() * pool.length)];
+    lastPick = v.id;
+    box.replaceChildren(
+      el("div", { class: "muted" }, "A sorte escolheu:"),
+      el("div", { class: "big" }, v.title),
+      el("div", { class: "muted" }, v.cat + " · " + TIMES[v.time]),
+      ...(v.link ? [linkNode(v)] : []));
+  }
+
+  function renderAll() {
+    shownDay = today();
+    $("hello").textContent = profile ? "Olá, " + profile + " · " + new Date().toLocaleDateString("pt-PT", { weekday: "long", day: "numeric", month: "long" }) : "";
+    renderHud();
+    renderTasks();
+    renderHabits();
+    renderMoney();
+    renderVault();
+    renderEvents();
+    renderBackup();
+  }
+
+  /* ---------- Formulários ---------- */
+  function onSubmit(id, fn) {
+    $(id).addEventListener("submit", e => {
+      e.preventDefault();
+      if (fn() !== false) save();
+    });
+  }
+  const badValue = () => { toast("Valor inválido. Exemplo: 12 ou 12,50"); return false; };
+
+  onSubmit("taskForm", () => {
+    const text = $("taskText").value.trim();
+    if (!text) return false;
+    data.tasks.push({ id: uid(), text, prio: $("taskPrio").value, done: false, doneDate: "" });
+    $("taskText").value = "";
+  });
+  onSubmit("habitForm", () => {
+    const name = $("habitName").value.trim();
+    if (!name) return false;
+    data.habits.push({ id: uid(), name, xp: Number($("habitXp").value), streak: 0, lastDone: "" });
+    $("habitName").value = "";
+  });
+  onSubmit("budgetForm", () => {
+    const raw = $("budget").value.trim();
+    const c = raw ? parseMoney(raw) : 0;
+    if (c === null) return badValue();
+    data.budget = c;
+    toast("Orçamento guardado");
+  });
+  onSubmit("planForm", () => {
+    const name = $("planName").value.trim();
+    const c = parseMoney($("planValue").value);
+    if (!name) return false;
+    if (!c) return badValue();
+    data.planned.push({ id: uid(), name, cents: c });
+    $("planForm").reset();
+  });
+  onSubmit("expForm", () => {
+    const desc = $("expDesc").value.trim();
+    const c = parseMoney($("expValue").value);
+    if (!desc) return false;
+    if (!c) return badValue();
+    data.expenses.push({ id: uid(), cents: c, desc, cat: $("expCat").value, date: today() });
+    $("expValue").value = "";
+    $("expDesc").value = "";
+    selectedMonth = "";
+  });
+  onSubmit("vaultForm", () => {
+    const title = $("vTitle").value.trim();
+    const raw = $("vLink").value.trim();
+    const link = safeLink(raw);
+    if (!title) return false;
+    if (raw && !link) { toast("Link inválido. Usa um endereço http ou https."); return false; }
+    data.vault.push({ id: uid(), title, link, cat: $("vCat").value, time: Number($("vTime").value), done: false });
+    $("vaultForm").reset();
+  });
+
+  onSubmit("eventForm", () => {
+    const title = $("evTitle").value.trim();
+    const when = $("evWhen").value.slice(0, 16);
+    if (!title) return false;
+    if (!validWhen(when)) { toast("Indica uma data e hora válidas."); return false; }
+    if (new Date(when).getTime() <= Date.now()) { toast("Escolhe uma data e hora no futuro."); return false; }
+    data.events.push({ id: uid(), title, when, cat: $("evCat").value, note: $("evNote").value.trim(), done: false });
+    $("eventForm").reset();
+    toast("Evento agendado");
+  });
+
+  /* Enter também submete a partir de listas e campos de data */
+  document.addEventListener("keydown", e => {
+    const t = e.target;
+    if (e.key !== "Enter" || e.isComposing || e.repeat || !t.form) return;
+    if (t.tagName === "SELECT" && t.id !== "month" && t.id !== "vFilter" || t.type === "datetime-local") {
+      e.preventDefault();
+      t.form.requestSubmit();
+    }
+  });
+
+  $("clearDone").addEventListener("click", () => { data.tasks = data.tasks.filter(t => !t.done); save(); });
+  $("month").addEventListener("change", e => { selectedMonth = e.target.value; renderMoney(); });
+  $("vFilter").addEventListener("change", () => { $("pick").hidden = true; renderVault(); });
+  $("draw").addEventListener("click", draw);
+
+  document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+  $("nextEvent").addEventListener("click", () => showTab("events"));
+
+  /* ---------- Perfil, backup e reset ---------- */
+  let downloads = null;
+  if (window.claude && window.claude.use) {
+    window.claude.use("downloads").then(d => { downloads = d; }).catch(() => {});
+  }
+
+  function manualExport(json, name) {
+    const area = el("textarea", { value: json, readOnly: true });
+    openModal("Exportar Backup", [
+      el("p", { class: "muted" }, "Copia o texto e guarda-o num ficheiro terminado em .json."),
+      area
+    ], [
+      button("Copiar", () => {
+        area.select();
+        navigator.clipboard.writeText(json).then(() => { markBackup(name); toast("Backup copiado"); }, () => toast("Copia o texto selecionado manualmente"));
+      }, "primary"),
+      button("Fechar", closeModal, " ")
+    ]);
+  }
+
+  $("btnExport").addEventListener("click", async () => {
+    const name = profile;
+    const json = JSON.stringify({ app: "meu-espaco", version: 1, name, exportedAt: new Date().toISOString(), data: { ...data, lastBackup: Date.now() } }, null, 2);
+    const safeName = profile.replace(/[^\p{L}\p{N}]+/gu, "-") || "perfil";
+    const filename = "lifebit-backup-" + safeName + "-" + today() + ".json";
+    if (downloads) {
+      try {
+        await downloads.save({ filename, data: json });
+        markBackup(name);
+      } catch (e) {
+        manualExport(json, name);
+      }
+      return;
+    }
+    if (window.claude && window.claude.use) { manualExport(json, name); return; }
+    const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+    const a = el("a", { href: url, download: filename });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    markBackup(name);
+    toast("Backup exportado");
+  });
+
+  $("btnImport").addEventListener("click", () => $("fileImport").click());
+  $("fileImport").addEventListener("change", e => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    if (file.size > 5000000) { toast("Ficheiro demasiado grande."); return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      let backup;
+      try {
+        backup = JSON.parse(reader.result);
+      } catch (err) {
+        toast("O ficheiro não é um JSON válido.");
+        return;
+      }
+      if (!backup || backup.app !== "meu-espaco" || !backup.data || typeof backup.name !== "string" || !backup.name.trim()) {
+        toast("Este ficheiro não é um backup desta aplicação.");
+        return;
+      }
+      const name = backup.name.trim().slice(0, 40);
+      const apply = () => {
+        const i = readIndex();
+        let target = i.names.find(n => profileKey(n) === profileKey(name));
+        if (!target) {
+          target = name;
+          i.names.push(name);
+          writeIndex(i);
+        }
+        store.set(profileKey(target), JSON.stringify(sanitize(backup.data)));
+        closeModal();
+        loadProfile(target);
+        toast("Backup importado");
+      };
+      if (readIndex().names.some(n => profileKey(n) === profileKey(name))) {
+        confirmModal("Substituir perfil?", "Já existe o perfil “" + name + "”. Os dados atuais serão substituídos pelos do backup.", "Substituir", apply);
+      } else {
+        apply();
+      }
+    };
+    reader.onerror = () => toast("Não foi possível ler o ficheiro.");
+    reader.readAsText(file);
+  });
+
+  $("btnProfile").addEventListener("click", profileModal);
+
+  $("btnReset").addEventListener("click", () => {
+    confirmModal("Apagar Meus Dados", "Apagar definitivamente o perfil “" + profile + "” e todos os seus dados? Os outros perfis não são afetados." + (readSync(profile) ? " A cópia na nuvem mantém-se; para a apagar, usa primeiro Sync / Cloud." : ""), "Apagar tudo", () => {
+      stopSync();
+      store.del(syncKey(profile));
+      store.del(profileKey(profile));
+      store.del(profileKey(profile) + ":corrupt");
+      const i = readIndex();
+      i.names = i.names.filter(n => n !== profile);
+      i.active = i.names[0] || "";
+      writeIndex(i);
+      if (i.active) {
+        loadProfile(i.active);
+      } else {
+        profile = "";
+        data = emptyData();
+        document.querySelectorAll("form").forEach(f => f.reset());
+        $("pick").hidden = true;
+        renderAll();
+        welcomeModal(false);
+      }
+    });
+  });
+
+  /* ---------- Sincronização e mudança de dia ---------- */
+  window.addEventListener("storage", e => {
+    if (profile && e.key === syncKey(profile)) {
+      if (!e.newValue) stopSync();
+      else if (!e.oldValue) startSync();
+      return;
+    }
+    if (!profile || (e.key !== null && e.key !== profileKey(profile))) return;
+    const raw = store.get(profileKey(profile));
+    if (!raw) {
+      profile = "";
+      data = emptyData();
+      start();
+      return;
+    }
+    try {
+      data = sanitize(JSON.parse(raw));
+    } catch (err) {
+      return;
+    }
+    rollover();
+    $("budget").value = centsToInput(data.budget);
+    renderAll();
+  });
+  setInterval(tick, 1000);
+  document.addEventListener("visibilitychange", tick);
+  window.addEventListener("focus", tick);
+  window.addEventListener("pageshow", tick);
+
+  $("btnChar").addEventListener("click", characterModal);
+  $("btnSync").addEventListener("click", syncModal);
+  $("btnSound").addEventListener("click", () => {
+    soundOn = !soundOn;
+    store.set(SOUND_KEY, soundOn ? "on" : "off");
+    soundLabel();
+    beep("task");
+  });
+  soundOn = store.get(SOUND_KEY) !== "off";
+  soundLabel();
+  drawIcons();
+
+  /* ---------- Arranque ---------- */
+  function start() {
+    $("storageWarn").hidden = persistent;
+    const i = readIndex();
+    const name = i.names.includes(i.active) ? i.active : i.names[0];
+    closeModal();
+    if (name) {
+      loadProfile(name);
+    } else {
+      renderAll();
+      welcomeModal(false);
+    }
+  }
+  start();
+})();
+</script>
+</body>
+</html>
